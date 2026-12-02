@@ -174,3 +174,10 @@ a.bnn-tag:hover{background:var(--bnn-red);color:#fff}
 .bnn-facts dd a{color:var(--bnn-red)}
 @media (max-width:1024px){.bnn-desks{grid-template-columns:repeat(2,minmax(0,1fr))}.bnn-contact__split{grid-template-columns:1fr}.bnn-alertband__in{grid-template-columns:1fr}}
 @media (max-width:680px){.bnn-desks{grid-template-columns:1fr}.bnn-contact__form{padding:24px}}
+
+.bnn-mailcard{display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center;background:#fff;border:1px solid var(--bnn-line);border-left:5px solid var(--bnn-red);padding:36px 40px}
+.bnn-mailcard h2{font:600 clamp(1.6rem,3vw,2.4rem)/1.1 var(--bnn-head);margin:0 0 .8rem}
+.bnn-mailcard h2 a{color:var(--bnn-ink)!important;text-decoration:none!important}
+.bnn-mailcard h2 a:hover{color:var(--bnn-red)!important}
+.bnn-mailcard p{margin:0;color:var(--bnn-muted);line-height:1.7;max-width:720px}
+@media (max-width:760px){.bnn-mailcard{grid-template-columns:1fr;padding:26px}}

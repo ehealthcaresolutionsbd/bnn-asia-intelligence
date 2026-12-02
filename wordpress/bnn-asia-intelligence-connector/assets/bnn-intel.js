@@ -45,11 +45,36 @@
     if (!e || !e.length) return '';
     return e.map(function (x) { return '<span class="bnn-i-badge bnn-i-ed" title="' + esc(x.reason) + '">editor ' + esc(x.kind) + '</span>'; }).join(' ');
   }
-  function previewPanel(root) {
-    root.innerHTML = '<div class="bnn-i-preview"><span class="bnn-i-eyebrow">BNN Asia Index 2026 · In final review</span>' +
-      '<h2>Results will be published soon</h2><p>' + esc(CFG.releaseNote || '') + '</p>' +
-      '<p class="bnn-i-preview__cta"><a class="bnn-i-btn" href="/methodology/">How the index is produced</a> ' +
-      '<a class="bnn-i-btn bnn-i-btn--line" href="' + esc(CFG.surveyUrl || '/country-survey/') + '">Take part in the country survey</a></p></div>';
+  function previewPanel(root, type) {
+    var survey = esc(CFG.surveyUrl || '/country-survey/');
+    root.innerHTML = '<div class="bnn-i-skeleton"></div>';
+    Promise.all([api('methodology/').catch(function () { return {}; }), api('countries/').catch(function () { return []; })]).then(function (res) {
+      var m = res[0] || {}, list = res[1] || [], vol = m.data_volume || {}, nInd = (m.indicators || []).length, nCat = ((m.methodology || {}).weights || []).length;
+      var c = null;
+      if (type === 'country' && root.dataset.slug) list.forEach(function (x) { if (x.slug === root.dataset.slug) c = x; });
+      var head = c ?
+        '<header class="bnn-i-hero"><div><span class="bnn-i-eyebrow">' + esc(c.region || 'Asia') + ' · Country intelligence 2026</span>' +
+        '<h1><span class="bnn-i-flag big">' + esc(c.flag_emoji || '') + '</span> ' + esc(c.name) + '</h1>' +
+        (c.capital ? '<p class="bnn-i-meta">Capital: ' + esc(c.capital) + '</p>' : '') + '</div>' +
+        '<div class="bnn-i-kpi"><span>BNN Asia Index 2026</span><b class="na">In progress</b><em>Final result not yet submitted</em></div></header>' : '';
+      root.innerHTML = head +
+        '<div class="bnn-i-preview"><span class="bnn-i-eyebrow">BNN Asia Index 2026 · Assessment in progress</span>' +
+        '<h2>' + (c ? 'The 2026 assessment of ' + esc(c.name) + ' is under way' : 'The 2026 country assessments are under way') + '</h2>' +
+        '<p>' + esc(CFG.releaseNote || '') + '</p>' +
+        '<p>BNN Asia’s research team, together with members, correspondents and country advisors in every Asian country, is combining a human survey with large-scale data analysis. Final scores, rankings and country reports are published only after every country has been reviewed by our editorial board.</p></div>' +
+        '<div class="bnn-i-counts">' +
+        '<div><b>' + (list.length || 48) + '</b><span>Asian countries assessed</span></div>' +
+        (vol.events_in_countries ? '<div><b>' + fmt(vol.events_in_countries, 0) + '</b><span>news events analysed in 2026</span></div>' : '') +
+        (vol.source_articles ? '<div><b>' + fmt(vol.source_articles, 0) + '</b><span>source articles processed</span></div>' : '') +
+        (vol.days_ingested ? '<div><b>' + fmt(vol.days_ingested, 0) + '</b><span>days of daily monitoring</span></div>' : '') +
+        (nInd ? '<div><b>' + nInd + '</b><span>indicators across ' + (nCat || 6) + ' categories</span></div>' : '') + '</div>' +
+        '<h2 class="bnn-i-h2">How the assessment is produced</h2><div class="bnn-i-pillars">' +
+        '<div class="bnn-i-card"><span class="bnn-i-eyebrow">01 · Human survey</span><h3>Country Assessment Survey</h3><p>Members, journalists, correspondents and experts in each country answer a structured 40-question survey about media freedom, safety, access to information, rule of law and governance.</p><p><a href="' + survey + '">Take part →</a></p></div>' +
+        '<div class="bnn-i-card"><span class="bnn-i-eyebrow">02 · Big-data analysis</span><h3>Daily media monitoring</h3><p>Our data pipeline processes the global news-event record every day and classifies events such as attacks on journalists, arrests, protest repression and censorship in every Asian country.</p></div>' +
+        '<div class="bnn-i-card"><span class="bnn-i-eyebrow">03 · Verified records</span><h3>Incidents & official statistics</h3><p>Cases documented and verified by BNN Asia, together with official statistics from sources such as the World Bank and UNDP, complete the evidence for each country.</p></div></div>' +
+        '<div class="bnn-i-join"><div><span class="bnn-i-eyebrow">Get involved</span><h2>' + (c ? 'Do you live or work in ' + esc(c.name) + '?' : 'Help us assess your country') + '</h2><p>Your experience helps BNN Asia build an accurate picture of press freedom and human rights. Join the Country Assessment Survey or become a member of our network.</p></div>' +
+        '<div class="bnn-i-join__cta"><a class="bnn-i-btn" href="' + survey + '">Join the country survey</a><a class="bnn-i-btn bnn-i-btn--line" href="/methodology/">Read the methodology</a></div></div>';
+    });
   }
   function previewBanner() {
     return CFG.previewer ? '<div class="bnn-i-previewbar">Preview – these results are visible to BNN Asia editors only. Visitors see the release note until results are switched to Public in Settings → BNN Intelligence.</div>' : '';
@@ -359,7 +384,7 @@
       var type = root.dataset.bnn, fn = VIEWS[type];
       if (!fn || root.dataset.ready) return;
       root.dataset.ready = 1;
-      if (CFG.preview && type !== 'methodology' && type !== 'countries') return previewPanel(root);
+      if (CFG.preview && type !== 'methodology' && type !== 'countries') return previewPanel(root, type);
       if (CFG.previewer && type !== 'methodology' && type !== 'countries') root.insertAdjacentHTML('beforebegin', previewBanner());
       fn(root);
     });

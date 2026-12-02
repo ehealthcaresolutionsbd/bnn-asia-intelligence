@@ -8,14 +8,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 get_header();
 
 $email = apply_filters( 'bnn_nr_contact_email', 'info@bnnasia.org' );
-$desks = array(
-	array( 'Press & media', __( 'Interviews, statements, official comment and media requests.', 'bnn-newsroom' ), 'Press inquiry' ),
-	array( 'Partnerships', __( 'Institutional collaboration, research partnerships, events and strategic alliances.', 'bnn-newsroom' ), 'Partnership inquiry' ),
-	array( 'Donations & support', __( 'Contributions, grants, sponsorship and financial support.', 'bnn-newsroom' ), 'Donation inquiry' ),
-	array( 'Membership & volunteering', __( 'Joining BNN Asia as a member, correspondent, country advisor or volunteer.', 'bnn-newsroom' ), 'Membership inquiry' ),
-	array( 'Research & data', __( 'The BNN Asia Index, country reports, methodology and data requests.', 'bnn-newsroom' ), 'Research inquiry' ),
-	array( 'General inquiries', __( 'Anything else — we read every message.', 'bnn-newsroom' ), 'General inquiry' ),
-);
 
 $form_id = 0;
 $forms   = get_posts( array( 'post_type' => 'wpforms', 'posts_per_page' => 20, 'post_status' => 'publish', 'fields' => 'ids' ) );
@@ -47,21 +39,13 @@ foreach ( $forms as $fid ) {
 	</section>
 
 	<div class="bnn-wrap bnn-contact__body">
-		<section aria-labelledby="bnn-desks">
-			<div class="bnn-section-head">
-				<p class="bnn-kicker"><?php esc_html_e( 'Our desks', 'bnn-newsroom' ); ?></p>
-				<h2 id="bnn-desks"><?php esc_html_e( 'Reach the right team', 'bnn-newsroom' ); ?></h2>
+		<section class="bnn-mailcard" aria-labelledby="bnn-mail">
+			<div>
+				<p class="bnn-kicker"><?php esc_html_e( 'One address for everything', 'bnn-newsroom' ); ?></p>
+				<h2 id="bnn-mail"><a href="<?php echo esc_url( 'mailto:' . $email ); ?>"><?php echo esc_html( $email ); ?></a></h2>
+				<p><?php esc_html_e( 'Press and media, partnerships, donations, membership and volunteering, research and data, or anything else — write to this address and our team will route your message to the right desk.', 'bnn-newsroom' ); ?></p>
 			</div>
-			<div class="bnn-desks">
-				<?php foreach ( $desks as $i => $d ) : ?>
-					<a class="bnn-desk" href="<?php echo esc_url( 'mailto:' . $email . '?subject=' . rawurlencode( $d[2] ) ); ?>">
-						<span class="bnn-desk__n"><?php echo esc_html( sprintf( '%02d', $i + 1 ) ); ?></span>
-						<span class="bnn-desk__t"><?php echo esc_html( $d[0] ); ?></span>
-						<span class="bnn-desk__d"><?php echo esc_html( $d[1] ); ?></span>
-						<span class="bnn-desk__e"><?php echo esc_html( $email ); ?> <span aria-hidden="true">→</span></span>
-					</a>
-				<?php endforeach; ?>
-			</div>
+			<a class="bnn-btn" href="<?php echo esc_url( 'mailto:' . $email ); ?>"><?php esc_html_e( 'Email BNN Asia', 'bnn-newsroom' ); ?></a>
 		</section>
 
 		<section class="bnn-contact__split">

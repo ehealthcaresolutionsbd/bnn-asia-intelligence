@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BNN Asia Newsroom
  * Description: Professional newsroom templates for BNN Asia: country news articles, the Country News index and country profile pages. Uses the existing country_news, country_profile and journalist data; nothing is deleted or rewritten.
- * Version: 1.1.1
+ * Version: 1.1.2
  * Author: BNN Asia
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BNN_NR_VER', '1.1.1' );
+define( 'BNN_NR_VER', '1.1.2' );
 define( 'BNN_NR_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BNN_NR_URL', plugin_dir_url( __FILE__ ) );
 
