@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BNN Asia Newsroom
  * Description: Professional newsroom templates for BNN Asia: country news articles, the Country News index and country profile pages. Uses the existing country_news, country_profile and journalist data; nothing is deleted or rewritten.
- * Version: 1.0.1
+ * Version: 1.1.1
  * Author: BNN Asia
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BNN_NR_VER', '1.0.1' );
+define( 'BNN_NR_VER', '1.1.1' );
 define( 'BNN_NR_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BNN_NR_URL', plugin_dir_url( __FILE__ ) );
 
@@ -30,6 +30,14 @@ function bnn_nr_is_index_page() {
 	return is_page( bnn_nr_index_slug() );
 }
 
+function bnn_nr_is_contact_page() {
+	return is_page( apply_filters( 'bnn_nr_contact_slug', 'contact' ) );
+}
+
+function bnn_nr_is_ours() {
+	return is_singular( array( 'country_news', 'country_profile' ) ) || bnn_nr_is_index_page() || bnn_nr_is_contact_page();
+}
+
 add_filter( 'template_include', function ( $template ) {
 	if ( is_singular( 'country_news' ) ) {
 		return BNN_NR_DIR . 'templates/single-country-news.php';
@@ -40,18 +48,21 @@ add_filter( 'template_include', function ( $template ) {
 	if ( bnn_nr_is_index_page() ) {
 		return BNN_NR_DIR . 'templates/country-news-index.php';
 	}
+	if ( bnn_nr_is_contact_page() ) {
+		return BNN_NR_DIR . 'templates/contact.php';
+	}
 	return $template;
 }, 99 );
 
 add_action( 'wp_enqueue_scripts', function () {
-	if ( is_singular( array( 'country_news', 'country_profile' ) ) || bnn_nr_is_index_page() ) {
+	if ( bnn_nr_is_ours() ) {
 		wp_enqueue_style( 'bnn-newsroom', BNN_NR_URL . 'assets/newsroom.css', array(), BNN_NR_VER );
 		wp_enqueue_script( 'bnn-newsroom', BNN_NR_URL . 'assets/newsroom.js', array(), BNN_NR_VER, true );
 	}
 } );
 
 add_filter( 'body_class', function ( $classes ) {
-	if ( is_singular( array( 'country_news', 'country_profile' ) ) || bnn_nr_is_index_page() ) {
+	if ( bnn_nr_is_ours() ) {
 		$classes[] = 'bnn-newsroom';
 	}
 	return $classes;
@@ -266,3 +277,19 @@ add_action( 'wp_head', function () {
 	);
 	echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES ) . '</script>' . "\n";
 }, 20 );
+
+/* ------------------------------------------------------------------------
+ * Copy updates on Elementor-built research pages (the Elementor data is not touched).
+ * --------------------------------------------------------------------- */
+function bnn_nr_copy_fixes( $html ) {
+	if ( ! is_page( 'methodology' ) ) {
+		return $html;
+	}
+	return str_replace(
+		'How BNN Asia builds its 2026 Asia Index from its own analysis of millions of news events, combined with official statistics. Every number shows its uncertainty, and every editorial change is published with a reason.',
+		'How BNN Asia’s research team, country correspondents and members across Asia build the 2026 Asia Index — combining a country assessment survey, large-scale analysis of news data, verified incidents and official statistics, reviewed by our editorial board.',
+		$html
+	);
+}
+add_filter( 'elementor/frontend/the_content', 'bnn_nr_copy_fixes', 99 );
+add_filter( 'the_content', 'bnn_nr_copy_fixes', 99 );

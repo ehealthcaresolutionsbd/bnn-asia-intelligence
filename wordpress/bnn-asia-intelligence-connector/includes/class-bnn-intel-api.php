@@ -33,8 +33,23 @@ class BNN_Intel_API {
 				'api_key'   => '',
 				'cache_ttl' => 600,
 				'country_base' => 'country-intelligence',
+				'visibility'   => 'preview',   // 'preview' = only editors see results; 'public' = everyone
+				'report_access'=> 'read',      // 'read' | 'download' | 'both'
+				'open_data'    => 0,           // show CSV / API links
+				'survey_url'   => '/country-survey/',
+				'release_note' => 'The BNN Asia Index 2026 is in final editorial review. Country results and reports will be published here once the review is complete.',
 			)
 		);
+	}
+
+	/** True when results must stay hidden from the current visitor. */
+	public static function hidden_for_visitor() {
+		return 'public' !== self::settings()['visibility'] && ! current_user_can( 'edit_posts' );
+	}
+
+	/** Paths a visitor may still load while results are in preview (no scores). */
+	public static function preview_safe( $path ) {
+		return in_array( $path, array( 'config/', 'categories/', 'indicators/', 'countries/', 'methodology/' ), true );
 	}
 
 	public static function is_allowed( $path ) {

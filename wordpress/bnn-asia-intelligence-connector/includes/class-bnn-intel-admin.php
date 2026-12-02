@@ -28,6 +28,11 @@ class BNN_Intel_Admin {
 						'api_key'      => ! empty( $in['api_key'] ) ? sanitize_text_field( $in['api_key'] ) : $old['api_key'],
 						'cache_ttl'    => max( 60, (int) ( $in['cache_ttl'] ?? 600 ) ),
 						'country_base' => sanitize_title( $in['country_base'] ?? 'country-intelligence' ),
+						'visibility'   => ( ( $in['visibility'] ?? '' ) === 'public' ) ? 'public' : 'preview',
+						'report_access'=> in_array( $in['report_access'] ?? '', array( 'read', 'download', 'both' ), true ) ? $in['report_access'] : 'read',
+						'open_data'    => empty( $in['open_data'] ) ? 0 : 1,
+						'survey_url'   => esc_url_raw( $in['survey_url'] ?? $old['survey_url'] ),
+						'release_note' => sanitize_textarea_field( $in['release_note'] ?? $old['release_note'] ),
 					);
 				},
 			)
@@ -67,6 +72,18 @@ class BNN_Intel_Admin {
 					<tr><th>API base URL</th><td><input class="regular-text" name="bnn_intel_settings[api_base]" value="<?php echo esc_attr( $s['api_base'] ); ?>"></td></tr>
 					<tr><th>API key</th><td><input class="regular-text" type="password" autocomplete="new-password" name="bnn_intel_settings[api_key]" placeholder="<?php echo $s['api_key'] ? '•••••••• (saved – leave blank to keep)' : 'bnn_…'; ?>"><p class="description">Issued in the research admin under API clients. Stored server-side only.</p></td></tr>
 					<tr><th>Cache (seconds)</th><td><input type="number" min="60" name="bnn_intel_settings[cache_ttl]" value="<?php echo (int) $s['cache_ttl']; ?>"></td></tr>
+					<tr><th>Results visibility</th><td>
+						<label><input type="radio" name="bnn_intel_settings[visibility]" value="preview" <?php checked( $s['visibility'], 'preview' ); ?>> <strong>Preview</strong> – only logged-in editors and admins see scores, rankings and reports (visitors see the release note below)</label><br>
+						<label><input type="radio" name="bnn_intel_settings[visibility]" value="public" <?php checked( $s['visibility'], 'public' ); ?>> <strong>Public</strong> – final results are published to everyone</label>
+					</td></tr>
+					<tr><th>Release note (preview)</th><td><textarea class="large-text" rows="3" name="bnn_intel_settings[release_note]"><?php echo esc_textarea( $s['release_note'] ); ?></textarea></td></tr>
+					<tr><th>Country reports</th><td>
+						<label><input type="radio" name="bnn_intel_settings[report_access]" value="read" <?php checked( $s['report_access'], 'read' ); ?>> Read online only</label><br>
+						<label><input type="radio" name="bnn_intel_settings[report_access]" value="download" <?php checked( $s['report_access'], 'download' ); ?>> Download (PDF) only</label><br>
+						<label><input type="radio" name="bnn_intel_settings[report_access]" value="both" <?php checked( $s['report_access'], 'both' ); ?>> Read online and download</label>
+					</td></tr>
+					<tr><th>Open data links</th><td><label><input type="checkbox" name="bnn_intel_settings[open_data]" value="1" <?php checked( $s['open_data'], 1 ); ?>> Show CSV download and API documentation links</label></td></tr>
+					<tr><th>Survey page</th><td><input class="regular-text" name="bnn_intel_settings[survey_url]" value="<?php echo esc_attr( $s['survey_url'] ); ?>"><p class="description">Linked from the methodology as “Take part in the country survey”.</p></td></tr>
 					<tr><th>Country URL base</th><td>/<input name="bnn_intel_settings[country_base]" value="<?php echo esc_attr( $s['country_base'] ); ?>">/{country}/</td></tr>
 				</table>
 				<?php submit_button(); ?>

@@ -39,12 +39,17 @@ class BNN_Intel_Public {
 				$params = $r->get_query_params();
 				$path   = $params['path'] ?? '';
 				unset( $params['path'] );
+				if ( BNN_Intel_API::hidden_for_visitor() && ! BNN_Intel_API::preview_safe( $path ) ) {
+					$res = new WP_REST_Response( array( 'preview' => true, 'message' => BNN_Intel_API::settings()['release_note'] ), 200 );
+					$res->header( 'Cache-Control', 'private, no-store' );
+					return $res;
+				}
 				$data = BNN_Intel_API::get( $path, $params );
 				if ( is_wp_error( $data ) ) {
 					return new WP_REST_Response( array( 'error' => 'Data temporarily unavailable.' ), 503 );
 				}
 				$res = new WP_REST_Response( $data );
-				$res->header( 'Cache-Control', 'public, max-age=300' );
+				$res->header( 'Cache-Control', is_user_logged_in() ? 'private, no-store' : 'public, max-age=300' );
 				return $res;
 			},
 		) );
@@ -53,10 +58,19 @@ class BNN_Intel_Public {
 	public static function register_assets() {
 		wp_register_style( 'bnn-intel', BNN_INTEL_URL . 'assets/bnn-intel.css', array(), BNN_INTEL_VERSION );
 		wp_register_script( 'bnn-intel', BNN_INTEL_URL . 'assets/bnn-intel.js', array(), BNN_INTEL_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		$s = BNN_Intel_API::settings();
 		wp_localize_script( 'bnn-intel', 'BNN_INTEL', array(
-			'endpoint'    => esc_url_raw( rest_url( 'bnn-intel/v1/data' ) ),
-			'countryBase' => home_url( '/' . BNN_Intel_API::settings()['country_base'] . '/' ),
-			'apiPublic'   => esc_url_raw( BNN_Intel_API::settings()['api_base'] ),
+			'endpoint'     => esc_url_raw( rest_url( 'bnn-intel/v1/data' ) ),
+			'nonce'        => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
+			'countryBase'  => home_url( '/' . $s['country_base'] . '/' ),
+			'apiPublic'    => esc_url_raw( $s['api_base'] ),
+			'preview'      => BNN_Intel_API::hidden_for_visitor(),
+			'previewer'    => 'public' !== $s['visibility'] && current_user_can( 'edit_posts' ),
+			'releaseNote'  => $s['release_note'],
+			'reportAccess' => $s['report_access'],
+			'openData'     => (bool) $s['open_data'],
+			'surveyUrl'    => esc_url_raw( home_url( wp_make_link_relative( $s['survey_url'] ) ) ),
+			'membershipUrl'=> esc_url_raw( home_url( '/membership/' ) ),
 		) );
 	}
 
@@ -78,6 +92,9 @@ class BNN_Intel_Public {
 	/** Minimal server-side HTML (SEO + no-JS). JS replaces it with the interactive view. */
 	private static function fallback( $type, $atts ) {
 		$out = '<noscript><p>Enable JavaScript for the interactive view.</p></noscript>';
+		if ( BNN_Intel_API::hidden_for_visitor() && ! in_array( $type, array( 'methodology', 'countries' ), true ) ) {
+			return self::preview_panel();
+		}
 		if ( 'ranking' === $type ) {
 			$d = BNN_Intel_API::get( 'ranking/', array_filter( array( 'category' => $atts['category'] ?? '' ) ) );
 			if ( is_wp_error( $d ) ) {
@@ -119,6 +136,15 @@ class BNN_Intel_Public {
 			return $out . '</ul>';
 		}
 		return $out . '<div class="bnn-i-skeleton"></div>';
+	}
+
+	/** Shown to visitors while results are in preview. */
+	public static function preview_panel() {
+		$s = BNN_Intel_API::settings();
+		return '<div class="bnn-i-preview"><span class="bnn-i-eyebrow">BNN Asia Index 2026 · In final review</span>'
+			. '<h2>Results will be published soon</h2><p>' . esc_html( $s['release_note'] ) . '</p>'
+			. '<p class="bnn-i-preview__cta"><a class="bnn-i-btn" href="' . esc_url( home_url( '/methodology/' ) ) . '">How the index is produced</a> '
+			. '<a class="bnn-i-btn bnn-i-btn--line" href="' . esc_url( home_url( wp_make_link_relative( $s['survey_url'] ) ) ) . '">Take part in the country survey</a></p></div>';
 	}
 
 	public static function country_template( $template ) {

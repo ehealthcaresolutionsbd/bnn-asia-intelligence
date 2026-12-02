@@ -69,3 +69,31 @@ body.bnn-intel-country .bnn-intel-page{max-width:1160px;margin:40px auto 80px;pa
 .bnn-i-wrow{display:grid;grid-template-columns:1fr 180px 48px;align-items:center;gap:14px;padding:8px 0;border-top:1px solid var(--line)}
 .bnn-i-wrow:first-child{border-top:0}.bnn-i-wrow .bnn-i-bar{max-width:none;margin:0}
 @media (max-width:640px){.bnn-i-wrow{grid-template-columns:1fr 60px}.bnn-i-wrow .bnn-i-bar{display:none}}
+
+/* v1.2 – preview mode, methodology narrative */
+.bnn-i-preview{background:#111317;color:#fff;border-top:4px solid #d33227;padding:40px;margin:8px 0 28px;border-radius:2px}
+.bnn-i-preview h2{color:#fff!important;font-size:1.8rem;margin:.4rem 0 .8rem}
+.bnn-i-preview p{color:rgba(255,255,255,.82);max-width:760px;line-height:1.7}
+.bnn-i-preview .bnn-i-eyebrow{color:#ff8a80}
+.bnn-i-preview--slim{padding:22px 28px}
+.bnn-i-preview__cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:1.4rem}
+.bnn-i-previewbar{background:#fff4e5;border:1px solid #f0c27b;color:#7a4b00;padding:10px 14px;font-size:.9rem;margin:0 0 16px;border-radius:2px}
+.bnn-i-btn{display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.92rem;padding:.9em 1.3em;background:#d33227;color:#fff!important;border:2px solid #d33227;border-radius:2px;text-decoration:none!important}
+.bnn-i-btn:hover{background:#a8231a;border-color:#a8231a}
+.bnn-i-btn--line{background:transparent;color:inherit!important;border-color:currentColor}
+.bnn-i-btn--line:hover{background:#111317;color:#fff!important;border-color:#111317}
+.bnn-i-preview .bnn-i-btn--line{color:#fff!important}
+.bnn-i-pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.bnn-i-pillars .bnn-i-card{border-top:4px solid #d33227;margin:0}
+.bnn-i-pillars h3{font-size:1.15rem;margin:.5rem 0 .7rem}
+.bnn-i-pillars a{color:#d33227;font-weight:700;text-decoration:none}
+.bnn-i-qa{margin:0;padding-left:1.1em}
+.bnn-i-qa li{margin:.5em 0;line-height:1.65}
+.bnn-i-qa li::marker{color:#d33227}
+.bnn-i-join{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:center;background:#111317;color:#fff;padding:40px;margin:36px 0 12px;border-radius:2px}
+.bnn-i-join h2{color:#fff!important;margin:.4rem 0 .6rem}
+.bnn-i-join p{color:rgba(255,255,255,.8);line-height:1.7;margin:0}
+.bnn-i-join .bnn-i-eyebrow{color:#ff8a80}
+.bnn-i-join__cta{display:flex;flex-direction:column;gap:12px}
+.bnn-i-join .bnn-i-btn--line{color:#fff!important}
+@media(max-width:900px){.bnn-i-pillars,.bnn-i-join{grid-template-columns:1fr}}
