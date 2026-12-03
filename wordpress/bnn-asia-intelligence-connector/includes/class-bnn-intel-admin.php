@@ -28,7 +28,7 @@ class BNN_Intel_Admin {
 						'api_key'      => ! empty( $in['api_key'] ) ? sanitize_text_field( $in['api_key'] ) : $old['api_key'],
 						'cache_ttl'    => max( 60, (int) ( $in['cache_ttl'] ?? 600 ) ),
 						'country_base' => sanitize_title( $in['country_base'] ?? 'country-intelligence' ),
-						'visibility'   => ( ( $in['visibility'] ?? '' ) === 'public' ) ? 'public' : 'preview',
+						'visibility'   => in_array( $in['visibility'] ?? '', array( 'preview', 'provisional', 'public' ), true ) ? $in['visibility'] : 'preview',
 						'report_access'=> in_array( $in['report_access'] ?? '', array( 'read', 'download', 'both' ), true ) ? $in['report_access'] : 'read',
 						'open_data'    => empty( $in['open_data'] ) ? 0 : 1,
 						'survey_url'   => esc_url_raw( $in['survey_url'] ?? $old['survey_url'] ),
@@ -74,6 +74,7 @@ class BNN_Intel_Admin {
 					<tr><th>Cache (seconds)</th><td><input type="number" min="60" name="bnn_intel_settings[cache_ttl]" value="<?php echo (int) $s['cache_ttl']; ?>"></td></tr>
 					<tr><th>Results visibility</th><td>
 						<label><input type="radio" name="bnn_intel_settings[visibility]" value="preview" <?php checked( $s['visibility'], 'preview' ); ?>> <strong>Preview</strong> – only logged-in editors and admins see scores, rankings and reports (visitors see the release note below)</label><br>
+						 <label><input type="radio" name="bnn_intel_settings[visibility]" value="provisional" <?php checked( $s['visibility'], 'provisional' ); ?>> <strong>Provisional</strong> – everyone sees scores, rankings and reports (read online only, no downloads), with a notice that the index is not yet officially published</label><br>
 						<label><input type="radio" name="bnn_intel_settings[visibility]" value="public" <?php checked( $s['visibility'], 'public' ); ?>> <strong>Public</strong> – final results are published to everyone</label>
 					</td></tr>
 					<tr><th>Release note (preview)</th><td><textarea class="large-text" rows="3" name="bnn_intel_settings[release_note]"><?php echo esc_textarea( $s['release_note'] ); ?></textarea></td></tr>

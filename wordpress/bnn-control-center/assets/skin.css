@@ -1,0 +1,375 @@
+/**
+ * BNN Control Center — admin skin.
+ *
+ * Reskins the real WordPress admin. Chrome only: colours, sidebar, cards,
+ * buttons. No layout rewrites that could break editors or meta boxes.
+ */
+
+:root{
+  --bnncc-red:#d71920; --bnncc-red-deep:#a3121a; --bnncc-ink:#141414;
+  --bnncc-side:#17191f; --bnncc-side2:#20232b; --bnncc-muted:#8a8f99;
+  --bnncc-line:#e7e6e2; --bnncc-mist:#f6f5f2;
+}
+
+/* ---------------------------------------------------------------- *
+ * 1. No toolbar — reclaim the space WordPress reserves for it
+ * ---------------------------------------------------------------- */
+html.wp-toolbar{padding-top:0 !important}
+#wpadminbar{display:none !important}
+#adminmenuwrap,#adminmenuback{top:0 !important}
+
+/* ---------------------------------------------------------------- *
+ * 2. Base
+ * ---------------------------------------------------------------- */
+body.wp-admin,body.wp-admin #wpbody-content{
+  font-family:'Manrope',-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:var(--bnncc-mist);
+  -webkit-font-smoothing:antialiased;
+}
+#wpcontent{background:var(--bnncc-mist)}
+#wpbody-content{padding-bottom:60px}
+
+/* ---------------------------------------------------------------- *
+ * 3. Brand block — fixed header of the sidebar column
+ * ---------------------------------------------------------------- */
+#bnncc-brand{
+  position:fixed;top:0;left:0;width:160px;z-index:9990;
+  background:var(--bnncc-side);
+  padding:18px 14px 14px;
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+/* Push WordPress' menu down by the brand height */
+#adminmenuback,#adminmenuwrap{top:150px !important}
+#adminmenu{margin-top:0}
+
+#bnncc-brand .bnncc-brand-link{display:block;text-decoration:none;line-height:1.2}
+#bnncc-brand .bnncc-mark{
+  display:inline-block;background:var(--bnncc-red);color:#fff;font-weight:800;
+  letter-spacing:1px;padding:4px 10px;border-radius:4px;font-size:15px;
+}
+#bnncc-brand .bnncc-mark em{font-style:normal;color:#fff;opacity:.9}
+#bnncc-brand .bnncc-logo{max-width:130px;max-height:38px;display:block}
+#bnncc-brand .bnncc-sub{
+  display:block;margin-top:8px;font-size:10px;letter-spacing:2px;
+  text-transform:uppercase;color:#7d818b;
+}
+#bnncc-brand .bnncc-who{
+  display:flex;align-items:center;gap:8px;margin-top:12px;
+  padding-top:10px;border-top:1px solid rgba(255,255,255,.07);
+}
+#bnncc-brand .bnncc-avatar{
+  width:26px;height:26px;border-radius:50%;background:var(--bnncc-red);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex:0 0 auto;
+}
+#bnncc-brand .bnncc-name{
+  color:#c2c6cd;font-size:12px;font-weight:600;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;
+}
+
+/* Folded (collapsed) menu: 36px rail */
+.folded #bnncc-brand,
+.auto-fold #bnncc-brand{padding:12px 4px;text-align:center}
+.folded #bnncc-brand{width:36px}
+.folded #bnncc-brand .bnncc-sub,
+.folded #bnncc-brand .bnncc-name,
+.folded #bnncc-brand .bnncc-logo{display:none}
+.folded #bnncc-brand .bnncc-mark{padding:3px 4px;font-size:10px;letter-spacing:0}
+.folded #bnncc-brand .bnncc-who{justify-content:center;border-top:none;margin-top:8px;padding-top:8px}
+.folded #adminmenuback,.folded #adminmenuwrap{top:104px !important}
+
+@media only screen and (max-width:960px){
+  .auto-fold #bnncc-brand{width:36px}
+  .auto-fold #bnncc-brand .bnncc-sub,
+  .auto-fold #bnncc-brand .bnncc-name,
+  .auto-fold #bnncc-brand .bnncc-logo{display:none}
+  .auto-fold #bnncc-brand .bnncc-mark{padding:3px 4px;font-size:10px;letter-spacing:0}
+  .auto-fold #adminmenuback,.auto-fold #adminmenuwrap{top:104px !important}
+}
+
+/* ---------------------------------------------------------------- *
+ * 4. Sidebar menu
+ * ---------------------------------------------------------------- */
+#adminmenuback,#adminmenuwrap,#adminmenu,
+#adminmenu .wp-submenu,
+#adminmenu .wp-has-current-submenu .wp-submenu,
+#adminmenu a.wp-has-current-submenu:focus + .wp-submenu{
+  background:var(--bnncc-side);
+}
+#adminmenu li.menu-top{border-left:3px solid transparent}
+#adminmenu a{color:#c2c6cd;font-weight:600}
+#adminmenu div.wp-menu-image:before{color:var(--bnncc-muted)}
+#adminmenu li.menu-top:hover,
+#adminmenu li.opensub > a.menu-top,
+#adminmenu li > a.menu-top:focus{
+  background:var(--bnncc-side2) !important;color:#fff !important;
+}
+#adminmenu li.menu-top:hover div.wp-menu-image:before,
+#adminmenu li.opensub > a.menu-top div.wp-menu-image:before{color:var(--bnncc-red)}
+#adminmenu li.wp-has-current-submenu a.wp-has-current-submenu,
+#adminmenu li.current a.menu-top,
+#adminmenu .wp-has-current-submenu a.wp-has-current-submenu,
+.folded #adminmenu li.current.menu-top{
+  background:var(--bnncc-side2) !important;color:#fff !important;
+}
+#adminmenu li.wp-has-current-submenu,#adminmenu li.current.menu-top{
+  border-left-color:var(--bnncc-red);
+}
+#adminmenu .wp-has-current-submenu div.wp-menu-image:before,
+#adminmenu li.current div.wp-menu-image:before{color:var(--bnncc-red)}
+#adminmenu .wp-submenu a{color:#9ea3ab;font-weight:500}
+#adminmenu .wp-submenu a:hover,#adminmenu .wp-submenu li.current a{color:#fff}
+#adminmenu .wp-submenu li.current a{font-weight:700}
+#adminmenu li.wp-menu-separator{background:rgba(255,255,255,.06);height:1px;margin:8px 0}
+#adminmenu .wp-submenu-head{color:#fff}
+#collapse-button{color:#7d818b}
+/* Update/comment bubbles in brand colour */
+#adminmenu .awaiting-mod,#adminmenu .update-plugins{background:var(--bnncc-red);color:#fff}
+
+/* ---------------------------------------------------------------- *
+ * 5. Headings & page chrome
+ * ---------------------------------------------------------------- */
+.wrap h1,.wrap h1.wp-heading-inline{
+  font-size:24px;font-weight:800;color:var(--bnncc-ink);
+}
+.wrap h2{font-weight:700}
+.nav-tab-wrapper{border-bottom:2px solid var(--bnncc-line)}
+.nav-tab{background:transparent;border:none;font-weight:700;color:var(--bnncc-muted)}
+.nav-tab-active,.nav-tab-active:focus,.nav-tab-active:hover{
+  background:transparent;color:var(--bnncc-red);border-bottom:2px solid var(--bnncc-red);
+}
+#wpfooter{color:var(--bnncc-muted);border-top:1px solid var(--bnncc-line);background:transparent}
+#wpfooter a{color:var(--bnncc-muted)}
+
+/* ---------------------------------------------------------------- *
+ * 6. Buttons
+ * ---------------------------------------------------------------- */
+.wp-core-ui .button-primary{
+  background:var(--bnncc-red);border-color:var(--bnncc-red);color:#fff;
+  text-shadow:none;box-shadow:none;font-weight:700;border-radius:4px;
+}
+.wp-core-ui .button-primary:hover,
+.wp-core-ui .button-primary:focus{
+  background:var(--bnncc-red-deep);border-color:var(--bnncc-red-deep);color:#fff;box-shadow:none;
+}
+.wp-core-ui .button-primary:disabled,.wp-core-ui .button-primary.disabled{
+  background:#e8a3a6 !important;border-color:#e8a3a6 !important;color:#fff !important;
+}
+.wp-core-ui .button,.wp-core-ui .button-secondary{
+  border-radius:4px;border-color:#c9c7c2;color:var(--bnncc-ink);font-weight:600;
+}
+.wp-core-ui .button:hover{border-color:var(--bnncc-red);color:var(--bnncc-red)}
+.wp-core-ui .page-title-action,.wp-core-ui .page-title-action:active{
+  background:var(--bnncc-red);border-color:var(--bnncc-red);color:#fff;font-weight:700;border-radius:4px;
+}
+.wp-core-ui .page-title-action:hover{background:var(--bnncc-red-deep);border-color:var(--bnncc-red-deep);color:#fff}
+a{color:var(--bnncc-red)}
+a:hover,a:focus{color:var(--bnncc-red-deep)}
+input[type=checkbox]:checked::before{content:"\f147";color:var(--bnncc-red)}
+input[type=radio]:checked::before{background:var(--bnncc-red)}
+.wp-core-ui input[type=text]:focus,.wp-core-ui input[type=email]:focus,
+.wp-core-ui input[type=url]:focus,.wp-core-ui input[type=number]:focus,
+.wp-core-ui input[type=password]:focus,.wp-core-ui select:focus,.wp-core-ui textarea:focus{
+  border-color:var(--bnncc-red);box-shadow:0 0 0 1px var(--bnncc-red);
+}
+
+/* ---------------------------------------------------------------- *
+ * 7. Cards, meta boxes, tables
+ * ---------------------------------------------------------------- */
+.postbox,.card,.wp-list-table,.widefat{
+  border:1px solid var(--bnncc-line);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.03);
+}
+.postbox .postbox-header{border-bottom:1px solid var(--bnncc-line);border-radius:8px 8px 0 0}
+.postbox .postbox-header h2,.postbox h2.hndle{font-weight:700;font-size:14px}
+.wp-list-table thead th,.widefat thead th{
+  background:var(--bnncc-mist);font-size:11px;text-transform:uppercase;
+  letter-spacing:.5px;color:var(--bnncc-muted);font-weight:700;
+}
+.wp-list-table tbody tr:hover{background:#fbfbfa}
+.striped>tbody>:nth-child(odd),ul.striped>:nth-child(odd){background:#fcfcfb}
+.row-actions a{color:var(--bnncc-muted)}
+.row-actions a:hover{color:var(--bnncc-red)}
+.subsubsub a.current{color:var(--bnncc-red)}
+.tablenav .tablenav-pages a,.tablenav-pages-navspan{border-radius:4px}
+.tablenav .tablenav-pages .current{background:var(--bnncc-red);border-color:var(--bnncc-red);color:#fff}
+
+/* Notices */
+.notice,div.updated,div.error{border-radius:6px;border-left-width:4px}
+.notice-success{border-left-color:#1e8e5a}
+.notice-error{border-left-color:var(--bnncc-red)}
+
+/* ---------------------------------------------------------------- *
+ * 8. Editor — keep WordPress' editors intact, tint accents only
+ * ---------------------------------------------------------------- */
+.editor-post-publish-button,.editor-post-publish-panel__toggle{
+  background:var(--bnncc-red) !important;border-color:var(--bnncc-red) !important;color:#fff !important;
+}
+.editor-post-publish-button:hover,.editor-post-publish-panel__toggle:hover{
+  background:var(--bnncc-red-deep) !important;border-color:var(--bnncc-red-deep) !important;
+}
+.components-button.is-primary{
+  background:var(--bnncc-red);border-color:var(--bnncc-red);
+}
+.components-button.is-primary:hover{background:var(--bnncc-red-deep);border-color:var(--bnncc-red-deep)}
+.interface-interface-skeleton{top:0 !important}
+.edit-post-header,.editor-header{border-bottom:1px solid var(--bnncc-line)}
+/* Gutenberg fullscreen hides the sidebar — hide our brand block with it */
+body.is-fullscreen-mode #bnncc-brand{display:none}
+/* Classic editor buttons */
+#publishing-action .button-primary{background:var(--bnncc-red);border-color:var(--bnncc-red)}
+
+/* ---------------------------------------------------------------- *
+ * 9. Dashboard welcome / login-ish bits
+ * ---------------------------------------------------------------- */
+#dashboard-widgets .postbox h2{font-size:14px}
+#welcome-panel{border-radius:8px;border-color:var(--bnncc-line)}
+
+/* ---------------------------------------------------------------- *
+ * 10. Sign-out button injected into the brand block area
+ * ---------------------------------------------------------------- */
+#bnncc-signout{
+  display:block;margin-top:10px;text-align:center;font-size:11px;font-weight:700;
+  letter-spacing:.5px;text-transform:uppercase;color:#7d818b;text-decoration:none;
+  padding:7px;border:1px solid rgba(255,255,255,.12);border-radius:4px;
+}
+#bnncc-signout:hover{background:var(--bnncc-red);border-color:var(--bnncc-red);color:#fff}
+.folded #bnncc-signout{font-size:0;padding:7px 0}
+.folded #bnncc-signout:after{content:"\2192";font-size:12px}
+
+/* ---------------------------------------------------------------- *
+ * 11. Small screens
+ * ---------------------------------------------------------------- */
+@media screen and (max-width:782px){
+  html.wp-toolbar{padding-top:0 !important}
+  /* Brand becomes a normal top bar; WordPress' menu behaves as usual */
+  #bnncc-brand,.folded #bnncc-brand,.auto-fold #bnncc-brand{
+    position:static;width:auto;padding:12px 16px;text-align:left;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  #bnncc-brand .bnncc-sub{display:none}
+  #bnncc-brand .bnncc-name,.folded #bnncc-brand .bnncc-name,
+  .auto-fold #bnncc-brand .bnncc-name{display:inline;color:#c2c6cd}
+  #bnncc-brand .bnncc-who{margin:0;padding:0;border-top:none}
+  #bnncc-brand .bnncc-mark,.folded #bnncc-brand .bnncc-mark,
+  .auto-fold #bnncc-brand .bnncc-mark{font-size:14px;padding:4px 10px;letter-spacing:1px}
+  #bnncc-brand .bnncc-logo,.folded #bnncc-brand .bnncc-logo{display:block}
+  #bnncc-signout{margin:0;padding:6px 10px}
+  .folded #bnncc-signout:after,.auto-fold #bnncc-signout:after{content:none}
+  .folded #bnncc-signout,.auto-fold #bnncc-signout{font-size:11px}
+  #adminmenuback,#adminmenuwrap,
+  .folded #adminmenuback,.folded #adminmenuwrap,
+  .auto-fold #adminmenuback,.auto-fold #adminmenuwrap{top:0 !important}
+}
+
+/* ================================================================ *
+ * 2.1 — layout fixes
+ * The brand block now lives inside the menu column (moved by skin.js),
+ * so it scrolls and folds with the menu and never covers menu items.
+ * ================================================================ */
+#bnncc-brand{box-sizing:border-box}
+#adminmenuwrap > #bnncc-brand{
+  position:relative;top:auto;left:auto;width:100%;z-index:2;
+}
+body.bnncc-ready #adminmenuback,body.bnncc-ready #adminmenuwrap,
+body.bnncc-ready.folded #adminmenuback,body.bnncc-ready.folded #adminmenuwrap,
+body.bnncc-ready.auto-fold #adminmenuback,body.bnncc-ready.auto-fold #adminmenuwrap{top:0 !important}
+#adminmenu{padding-top:6px}
+#adminmenu div.wp-menu-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.folded #adminmenu div.wp-menu-name{overflow:visible}
+
+/* Checkboxes: one clean, consistent style (list tables, meta boxes) */
+.wp-core-ui input[type=checkbox]{
+  -webkit-appearance:none;appearance:none;width:18px;height:18px;min-width:18px;margin:0;
+  border:1.5px solid #b8b6b0;border-radius:4px;background:#fff;box-shadow:none;
+  display:inline-grid;place-content:center;cursor:pointer;vertical-align:middle;
+  transition:background .15s,border-color .15s;
+}
+.wp-core-ui input[type=checkbox]:hover{border-color:var(--bnncc-red)}
+.wp-core-ui input[type=checkbox]:focus{outline:2px solid rgba(215,25,32,.25);outline-offset:1px;box-shadow:none}
+.wp-core-ui input[type=checkbox]:checked{background:var(--bnncc-red);border-color:var(--bnncc-red)}
+.wp-core-ui input[type=checkbox]:checked::before{
+  content:"" !important;width:10px;height:6px;margin:-2px 0 0 0 !important;float:none !important;
+  border:solid #fff;border-width:0 0 2px 2px;transform:rotate(-45deg);
+}
+.wp-core-ui input[type=checkbox]:indeterminate::before{content:"";width:9px;height:2px;background:var(--bnncc-red)}
+.wp-core-ui input[type=checkbox]:disabled{opacity:.45;cursor:not-allowed}
+
+/* List tables: aligned check column, clear selected rows */
+.wp-list-table .check-column{width:2.6em;padding:14px 0 0 12px;vertical-align:top}
+.wp-list-table thead .check-column,.wp-list-table tfoot .check-column{padding:12px 0 0 12px;vertical-align:middle}
+.wp-list-table .check-column input[type=checkbox]{margin:0}
+.wp-list-table td,.wp-list-table th{vertical-align:top}
+.wp-list-table tbody tr:has(.check-column input:checked),
+.wp-list-table tbody tr:has(.check-column input:checked) th,
+.wp-list-table tbody tr:has(.check-column input:checked) td{background:#fdf1f1 !important}
+.wp-list-table tbody tr:has(.check-column input:checked){box-shadow:inset 3px 0 0 var(--bnncc-red)}
+.wp-list-table tbody th.check-column{background:transparent}
+.wp-list-table .row-title{font-weight:700;color:var(--bnncc-ink)}
+.wp-list-table .row-title:hover{color:var(--bnncc-red)}
+.wp-list-table{border-collapse:separate;border-spacing:0;overflow:hidden}
+.tablenav{height:auto;min-height:30px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+.tablenav .actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0;overflow:visible}
+.tablenav .tablenav-pages{margin-left:auto;float:none}
+.tablenav br.clear{display:none}
+.wp-core-ui select,.wp-core-ui input[type=text],.wp-core-ui input[type=search]{border-radius:4px;border-color:#c9c7c2}
+.search-box{display:flex;gap:6px}
+
+/* Mobile menu toggle (the toolbar that normally holds it is hidden) */
+#bnncc-menu-toggle{
+  display:none;background:transparent;border:1px solid rgba(255,255,255,.18);color:#fff;
+  border-radius:4px;width:38px;height:34px;padding:0;cursor:pointer;align-items:center;justify-content:center;
+}
+#bnncc-menu-toggle span,#bnncc-menu-toggle span::before,#bnncc-menu-toggle span::after{
+  display:block;width:18px;height:2px;background:#fff;position:relative;content:"";
+}
+#bnncc-menu-toggle span::before{position:absolute;top:-6px}
+#bnncc-menu-toggle span::after{position:absolute;top:6px}
+
+@media screen and (max-width:782px){
+  /* Brand is a top bar above the content; the menu slides in from it */
+  #bnncc-brand,#adminmenuwrap > #bnncc-brand{position:sticky;top:0;z-index:9991;width:auto}
+  #bnncc-menu-toggle{display:inline-flex;order:-1}
+  #bnncc-brand .bnncc-brand-link{margin-right:auto}
+  body.bnncc-ready #wpbody{padding-top:0}
+  .auto-fold #wpcontent{padding-left:10px}
+  #wpwrap.wp-responsive-open #adminmenuback,#wpwrap.wp-responsive-open #adminmenuwrap{top:0 !important}
+  .wp-list-table .check-column{padding:12px 0 0 6px}
+  .tablenav .tablenav-pages{margin-left:0;width:100%}
+  .wrap .page-title-action{top:0;margin-left:8px}
+  .postbox,.card{border-radius:6px}
+}
+
+/* Wider menu column (220px) so labels never truncate — desktop, unfolded */
+@media only screen and (min-width:961px){
+  body:not(.folded) #adminmenu,
+  body:not(.folded) #adminmenuback,
+  body:not(.folded) #adminmenuwrap,
+  body:not(.folded) #adminmenu li.menu-top{width:220px}
+  body:not(.folded) #adminmenu li.menu-top:not(.wp-has-current-submenu) > .wp-submenu{left:220px}
+  body:not(.folded) #adminmenu .wp-submenu{width:220px}
+  body:not(.folded) #adminmenu .wp-has-current-submenu .wp-submenu,
+  body:not(.folded) #adminmenu .wp-has-current-submenu.opensub .wp-submenu{width:auto;left:auto}
+  body:not(.folded) #wpcontent,body:not(.folded) #wpfooter{margin-left:220px}
+  body:not(.folded) .interface-interface-skeleton{left:220px}
+  body:not(.folded) #bnncc-brand{width:220px}
+}
+@media only screen and (min-width:783px) and (max-width:960px){
+  body.auto-fold:not(.folded) #adminmenu div.wp-menu-name{overflow:visible}
+}
+
+/* Tablet rail (auto-folded 783–960px): compact brand */
+@media only screen and (min-width:783px) and (max-width:960px){
+  .auto-fold #bnncc-brand{width:36px;padding:10px 3px}
+  .auto-fold #bnncc-brand .bnncc-name,.auto-fold #bnncc-brand .bnncc-sub,.auto-fold #bnncc-brand .bnncc-logo{display:none}
+  .auto-fold #bnncc-brand .bnncc-mark{font-size:0;padding:4px;display:block;text-align:center}
+  .auto-fold #bnncc-brand .bnncc-mark::before{content:"B";font-size:12px}
+  .auto-fold #bnncc-brand .bnncc-who{justify-content:center;border-top:none;margin-top:8px;padding-top:0}
+  .auto-fold #bnncc-signout{font-size:0;padding:6px 0;margin-top:8px}
+  .auto-fold #bnncc-signout::after{content:"\2192";font-size:12px}
+}
+/* Phone: menu opens under the top bar, which stays visible */
+@media screen and (max-width:782px){
+  #bnncc-brand{z-index:100000;box-shadow:0 1px 0 rgba(255,255,255,.06)}
+  #wpwrap.wp-responsive-open #adminmenuwrap,#wpwrap.wp-responsive-open #adminmenuback{top:var(--bnncc-bar,56px) !important}
+  #wpwrap.wp-responsive-open #bnncc-brand{position:fixed;left:0;right:0;top:0}
+  #wpwrap.wp-responsive-open #wpbody{padding-top:var(--bnncc-bar,56px)}
+}

@@ -44,7 +44,12 @@ class BNN_Intel_API {
 
 	/** True when results must stay hidden from the current visitor. */
 	public static function hidden_for_visitor() {
-		return 'public' !== self::settings()['visibility'] && ! current_user_can( 'edit_posts' );
+		return 'preview' === self::settings()['visibility'] && ! current_user_can( 'edit_posts' );
+	}
+
+	/** Results visible to everyone but marked provisional (not officially published). */
+	public static function is_provisional() {
+		return 'provisional' === self::settings()['visibility'];
 	}
 
 	/** Paths a visitor may still load while results are in preview (no scores). */

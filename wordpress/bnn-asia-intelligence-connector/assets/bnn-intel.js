@@ -85,6 +85,14 @@
     if ((a === 'download' || a === 'both') && r.pdf_url) out.push('<a href="' + esc(r.pdf_url) + '" target="_blank" rel="noopener">Download PDF</a>');
     return '<li><strong>' + esc(r.title) + '</strong>' + (out.length ? ' · ' + out.join(' · ') : '') + '</li>';
   }
+  function cleanName(n) { return String(n || '').replace(/\s*\((?:WGI|verified, BNN|BNN event data|BNN)\)\s*/gi, ' ').replace(/\s{2,}/g, ' ').trim(); }
+  function yearOf(label) { var m = String(label || '').match(/(19|20)\d{2}/); return m ? m[0] : '–'; }
+  function provisionalNote() {
+    return CFG.provisional ? '<div class="bnn-i-provisional"><span class="bnn-i-eyebrow">Provisional · not yet officially published</span><p>These are preliminary results of the BNN Asia Index 2026. The index has not been officially published yet, and figures may change after final review by our research team and editorial board.</p></div>' : '';
+  }
+  function sourcesNote() {
+    return '<p class="bnn-i-note bnn-i-srcnote">Scores combine BNN Asia’s own research, survey and monitoring with internationally recognised datasets. <a href="/methodology/">How the index is produced</a></p>';
+  }
   function countryUrl(slug) { return CFG.countryBase + slug + '/'; }
   function badge() { return ''; }
   function change(n) {
@@ -209,15 +217,12 @@
         var current = obs.filter(function (o) { return !o.is_historical; }), hist = obs.filter(function (o) { return o.is_historical; });
         var cs = catScores[cat.slug];
         function row(o) {
-          return '<tr><td>' + esc(o.indicator_name) + (o.sample_size ? '<small class="bnn-i-ci">' + fmt(o.sample_size, 0) + ' events analysed</small>' : '') + '</td><td><strong>' + fmt(o.value) + '</strong> ' + esc(o.unit) + (o.ci_low != null ? '<small class="bnn-i-ci">90%: ' + fmt(o.ci_low) + '–' + fmt(o.ci_high) + '</small>' : '') + '</td><td>' + esc(refLabel(o.reference_label)) +
-            (o.data_status !== 'final' ? ' <span class="bnn-i-badge bnn-i-c-low">' + esc(o.data_status) + '</span>' : '') + '</td>' +
-            '<td>' + (o.published_rank ? o.published_rank + ' / ' + o.published_rank_of : '–') + '</td>' +
-            '<td><a href="' + esc(o.source_url) + '" target="_blank" rel="noopener">' + esc(o.source) + '</a></td></tr>';
+          return '<tr><td>' + esc(cleanName(o.indicator_name)) + '</td><td><strong>' + fmt(o.value) + '</strong></td><td>' + esc(yearOf(o.reference_label)) + '</td></tr>';
         }
         return '<section role="tabpanel" data-p="' + esc(cat.slug) + '"' + (i ? ' hidden' : '') + '>' +
           '<p class="bnn-i-meta">' + esc(cat.description) + '</p>' +
           (cs ? '<p class="bnn-i-catscore">' + (cs.is_ranked ? 'Category score <strong>' + fmt(cs.score, 1) + '</strong> · Asia rank ' + cs.rank : esc(cs.status_label)) + '</p>' : '') +
-          (current.length ? '<div class="bnn-i-scroll"><table class="bnn-i-table compact"><thead><tr><th>Indicator</th><th>Value</th><th>Reference</th><th>Global rank</th><th>Source</th></tr></thead><tbody>' + current.map(row).join('') + '</tbody></table></div>'
+          (current.length ? '<div class="bnn-i-scroll"><table class="bnn-i-table compact"><thead><tr><th>Indicator</th><th>Value</th><th>Year</th></tr></thead><tbody>' + current.map(row).join('') + '</tbody></table></div>'
             : '<div class="bnn-i-empty">No verified data for this category in the current reporting period.</div>') +
           (hist.length ? '<details class="bnn-i-hist"><summary>Historical reference (' + hist.length + ') – not used in ' + esc(d.period.name) + ' scores</summary><table class="bnn-i-table compact"><tbody>' + hist.map(row).join('') + '</tbody></table></details>' : '') +
           '</section>';
@@ -239,7 +244,7 @@
             '<div class="bnn-i-src">' + i.sources.map(function (s) { return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.organisation) + '</a>'; }).join(' · ') + '</div></li>';
         }).join('') + '</ul>' : '<div class="bnn-i-empty">No published, verified incidents for this period yet.</div>') +
         (d.reports.length ? '<h2 class="bnn-i-h2">Reports</h2><ul class="bnn-i-reports">' + d.reports.map(reportLinks).join('') + '</ul>' : '') +
-        '';
+        sourcesNote() + provisionalNote();
       root.querySelectorAll('[role=tab]').forEach(function (b) {
         b.addEventListener('click', function () {
           root.querySelectorAll('[role=tab]').forEach(function (x) { x.setAttribute('aria-selected', x === b); });
@@ -257,7 +262,7 @@
       if (!cat) return fail(root, 'This category is not currently published.');
       var inds = r[1].filter(function (i) { return i.category === slug; });
       root.innerHTML = '<div class="bnn-i-head"><div><span class="bnn-i-eyebrow">' + esc(cat.name) + '</span><p class="bnn-i-meta">' + esc(cat.description) + '</p></div>' +
-        '<div class="bnn-i-tools"><select aria-label="Indicator">' + inds.map(function (i) { return '<option value="' + esc(i.code) + '">' + esc(i.name) + '</option>'; }).join('') + '</select></div></div><div class="bnn-i-out"></div>';
+        '<div class="bnn-i-tools"><select aria-label="Indicator">' + inds.map(function (i) { return '<option value="' + esc(i.code) + '">' + esc(cleanName(i.name)) + '</option>'; }).join('') + '</select></div></div><div class="bnn-i-out"></div>';
       var sel = root.querySelector('select'), out = root.querySelector('.bnn-i-out');
       function draw() {
         out.innerHTML = '<div class="bnn-i-skeleton"></div>';
@@ -296,9 +301,9 @@
             inds.filter(function (i) { return d.indicators[i.code]; }).map(function (i) {
               var vals = d.indicators[i.code].values, nums = chosen.map(function (s) { return vals[s] ? vals[s].value : null; }).filter(function (v) { return v != null; });
               var best = i.direction === 'lower_better' ? Math.min.apply(null, nums) : Math.max.apply(null, nums);
-              return '<tr><td>' + esc(i.name) + ' <small>' + esc(i.unit) + '</small></td>' + chosen.map(function (s) {
+              return '<tr><td>' + esc(cleanName(i.name)) + '</td>' + chosen.map(function (s) {
                 var v = vals[s];
-                return '<td' + (v && v.value === best && nums.length > 1 ? ' class="best"' : '') + '>' + (v ? '<a href="' + esc(v.source_url) + '" target="_blank" rel="noopener" title="' + esc(refLabel(v.ref)) + '">' + fmt(v.value) + '</a>' : '<span class="bnn-i-muted" aria-label="not available">—</span>') + '</td>';
+                return '<td' + (v && v.value === best && nums.length > 1 ? ' class="best"' : '') + '>' + (v ? fmt(v.value) : '<span class="bnn-i-muted" aria-label="not available">—</span>') + '</td>';
               }).join('') + '</tr>';
             }).join('') + '</tbody></table></div>';
         }).catch(function () { fail(out); });
@@ -353,16 +358,6 @@
           return '<div class="bnn-i-wrow"><span>' + esc(x.name || x.category) + (x.ranked === false ? ' <em class="bnn-i-muted">(not scored this edition – weight shared across other categories)</em>' : '') + '</span>' + bar(x.weight) + '<b>' + fmt(x.weight, 0) + '%</b></div>';
         }).join('') + '</div>' +
 
-        '<h2 class="bnn-i-h2">What we monitor</h2><div class="bnn-i-scroll"><table class="bnn-i-table compact"><thead><tr><th>Signal</th><th>Category</th><th>Targets</th><th>Perpetrators</th></tr></thead><tbody>' +
-        (d.signals || []).filter(function (s) { return s.category_visible !== false; }).map(function (s) {
-          return '<tr><td>' + esc(s.label) + '</td><td>' + esc(catName(s.category)) + '</td><td>' + esc((s.target_types || []).join(', ') || 'any') + '</td><td>' + esc((s.perpetrator_types || []).join(', ') || 'any') + '</td></tr>';
-        }).join('') + '</tbody></table></div>' +
-
-        '<h2 class="bnn-i-h2">Indicators</h2><div class="bnn-i-scroll"><table class="bnn-i-table compact"><thead><tr><th>Indicator</th><th>Category</th><th>Direction</th><th>Source</th></tr></thead><tbody>' +
-        (d.indicators || []).map(function (i) {
-          return '<tr><td>' + esc(i.name) + '</td><td>' + esc(catName(i.category)) + '</td><td>' + (i.direction === 'lower_better' ? 'lower is better' : 'higher is better') + '</td><td>' + esc(i.source) + '</td></tr>';
-        }).join('') + '</tbody></table></div>' +
-
         '<h2 class="bnn-i-h2">Quality assurance</h2><div class="bnn-i-card"><ul class="bnn-i-qa">' +
         '<li><strong>Cross-checked evidence.</strong> Survey responses, media-monitoring signals and verified records are compared with each other; no single source decides a score.</li>' +
         '<li><strong>Local review.</strong> Correspondents and advisors in each country review their country’s results.</li>' +
@@ -372,7 +367,7 @@
         '</ul></div>' +
 
         '<div class="bnn-i-join"><div><span class="bnn-i-eyebrow">Get involved</span><h2>Help us assess your country</h2><p>Journalists, researchers, activists and BNN Asia members across Asia contribute to the Country Assessment Survey. Your experience helps build an accurate picture of press freedom and human rights in your country.</p></div>' +
-        '<div class="bnn-i-join__cta"><a class="bnn-i-btn" href="' + survey + '">Join the country survey</a><a class="bnn-i-btn bnn-i-btn--line" href="' + esc(CFG.membershipUrl || '/membership/') + '">Become a member</a></div></div>' +
+        '<div class="bnn-i-join__cta"><a class="bnn-i-btn" href="' + survey + '">Join the country survey</a><a class="bnn-i-btn bnn-i-btn--line" href="' + esc(CFG.membershipUrl || '/membership-apply/') + '">Become a member</a></div></div>' +
 
         (CFG.openData ? '<p class="bnn-i-note"><a class="bnn-i-dl" href="' + esc((CFG.apiPublic || '') + 'ranking.csv') + '">Download the full ranking (CSV)</a> · <a href="' + esc((CFG.apiPublic || '').replace(/v1\/?$/, '') + 'docs/') + '">API documentation</a></p>' : '');
     }).catch(function () { fail(root, 'Methodology details are temporarily unavailable.'); });
@@ -387,6 +382,7 @@
       if (CFG.preview && type !== 'methodology' && type !== 'countries') return previewPanel(root, type);
       if (CFG.previewer && type !== 'methodology' && type !== 'countries') root.insertAdjacentHTML('beforebegin', previewBanner());
       fn(root);
+      if (CFG.provisional && type !== 'country' && type !== 'methodology') root.insertAdjacentHTML('afterend', provisionalNote());
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

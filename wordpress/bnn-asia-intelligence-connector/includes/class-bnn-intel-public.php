@@ -65,12 +65,13 @@ class BNN_Intel_Public {
 			'countryBase'  => home_url( '/' . $s['country_base'] . '/' ),
 			'apiPublic'    => esc_url_raw( $s['api_base'] ),
 			'preview'      => BNN_Intel_API::hidden_for_visitor(),
-			'previewer'    => 'public' !== $s['visibility'] && current_user_can( 'edit_posts' ),
+			'previewer'    => 'preview' === $s['visibility'] && current_user_can( 'edit_posts' ),
+			'provisional'  => BNN_Intel_API::is_provisional(),
 			'releaseNote'  => $s['release_note'],
-			'reportAccess' => $s['report_access'],
-			'openData'     => (bool) $s['open_data'],
+			'reportAccess' => BNN_Intel_API::is_provisional() ? 'read' : $s['report_access'],
+			'openData'     => (bool) $s['open_data'] && ! BNN_Intel_API::is_provisional(),
 			'surveyUrl'    => esc_url_raw( home_url( wp_make_link_relative( $s['survey_url'] ) ) ),
-			'membershipUrl'=> esc_url_raw( home_url( '/membership/' ) ),
+			'membershipUrl'=> esc_url_raw( home_url( '/membership-apply/' ) ),
 		) );
 	}
 

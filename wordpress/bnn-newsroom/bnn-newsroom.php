@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BNN Asia Newsroom
  * Description: Professional newsroom templates for BNN Asia: country news articles, the Country News index and country profile pages. Uses the existing country_news, country_profile and journalist data; nothing is deleted or rewritten.
- * Version: 1.2.3
+ * Version: 1.3.1
  * Author: BNN Asia
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BNN_NR_VER', '1.2.3' );
+define( 'BNN_NR_VER', '1.3.1' );
 define( 'BNN_NR_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BNN_NR_URL', plugin_dir_url( __FILE__ ) );
 
@@ -43,6 +43,8 @@ function bnn_nr_pages() {
 		'subjects'    => 'section-index.php',
 		'barometer'   => 'barometer.php',
 		'asia-ranking'=> 'asia-ranking.php',
+		'membership'        => 'membership.php',
+		'membership-verify' => 'membership-verify.php',
 	) );
 }
 
@@ -119,6 +121,14 @@ add_action( 'wp_enqueue_scripts', function () {
 		wp_enqueue_script( 'bnn-newsroom', BNN_NR_URL . 'assets/newsroom.js', array(), BNN_NR_VER, true );
 	}
 } );
+
+/* Our membership templates carry their own styles; the plugin's generic
+ * frontend sheet uses the same class names (.bnn-hero, .bnn-btn), so skip it there. */
+add_action( 'wp_enqueue_scripts', function () {
+	if ( is_page( array( 'membership', 'membership-verify' ) ) ) {
+		wp_dequeue_style( 'bnn-mem-frontend' );
+	}
+}, 100 );
 
 add_action( 'wp_enqueue_scripts', function () {
 	if ( is_front_page() ) {

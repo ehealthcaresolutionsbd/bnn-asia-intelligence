@@ -97,3 +97,7 @@ body.bnn-intel-country .bnn-intel-page{max-width:1160px;margin:40px auto 80px;pa
 .bnn-i-join__cta{display:flex;flex-direction:column;gap:12px}
 .bnn-i-join .bnn-i-btn--line{color:#fff!important}
 @media(max-width:900px){.bnn-i-pillars,.bnn-i-join{grid-template-columns:1fr}}
+.bnn-i-provisional{margin:32px 0 8px;padding:20px 24px;border:1px solid #f0d9a8;border-left:4px solid #c9821f;background:#fffaf0;border-radius:4px}
+.bnn-i-provisional p{margin:.4rem 0 0;color:#5b4a2b;line-height:1.6}
+.bnn-i-provisional .bnn-i-eyebrow{color:#a8641a}
+.bnn-i-srcnote{margin-top:24px}

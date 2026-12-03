@@ -1,0 +1,6 @@
+# Copyright (C) 2026 Akash IT Ltd
+msgid ""
+msgstr ""
+"Project-Id-Version: BNN Control Center 2.0.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Domain: bnn-cc\n"
