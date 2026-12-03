@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BNN Asia Newsroom
  * Description: Professional newsroom templates for BNN Asia: country news articles, the Country News index and country profile pages. Uses the existing country_news, country_profile and journalist data; nothing is deleted or rewritten.
- * Version: 1.1.2
+ * Version: 1.2.3
  * Author: BNN Asia
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -13,9 +13,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BNN_NR_VER', '1.1.2' );
+define( 'BNN_NR_VER', '1.2.3' );
 define( 'BNN_NR_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BNN_NR_URL', plugin_dir_url( __FILE__ ) );
+
+require_once BNN_NR_DIR . 'includes/site-fixes.php';
 
 /* ------------------------------------------------------------------------
  * Templates
@@ -34,8 +36,54 @@ function bnn_nr_is_contact_page() {
 	return is_page( apply_filters( 'bnn_nr_contact_slug', 'contact' ) );
 }
 
+/** Section pages handled by the newsroom (page slug => template). */
+function bnn_nr_pages() {
+	return apply_filters( 'bnn_nr_pages', array(
+		'press'       => 'section-index.php',
+		'subjects'    => 'section-index.php',
+		'barometer'   => 'barometer.php',
+		'asia-ranking'=> 'asia-ranking.php',
+	) );
+}
+
+/** Configuration for press releases and subject publications. */
+function bnn_nr_sections() {
+	return array(
+		'press_release' => array( 'page' => 'press', 'tax' => 'press_location', 'label' => __( 'Press release', 'bnn-newsroom' ), 'plural' => __( 'Press releases', 'bnn-newsroom' ), 'title' => __( 'Statements and press releases', 'bnn-newsroom' ), 'lead' => __( 'Official statements from BNN Asia on press freedom, the safety of journalists and human rights across Asia.', 'bnn-newsroom' ), 'cta' => __( 'Read the statement', 'bnn-newsroom' ) ),
+		'subject_post'  => array( 'page' => 'subjects', 'tax' => 'subj_location', 'topic' => 'subj_category', 'label' => __( 'Analysis', 'bnn-newsroom' ), 'plural' => __( 'Subjects', 'bnn-newsroom' ), 'title' => __( 'Analysis and subject publications', 'bnn-newsroom' ), 'lead' => __( 'In-depth publications by BNN Asia on the issues that shape press freedom, human rights and governance in Asia.', 'bnn-newsroom' ), 'cta' => __( 'Read the publication', 'bnn-newsroom' ) ),
+	);
+}
+
+function bnn_nr_current_section() {
+	foreach ( bnn_nr_sections() as $type => $cfg ) {
+		if ( is_singular( $type ) || is_page( $cfg['page'] ) ) {
+			return array( $type, $cfg );
+		}
+	}
+	return null;
+}
+
 function bnn_nr_is_ours() {
-	return is_singular( array( 'country_news', 'country_profile' ) ) || bnn_nr_is_index_page() || bnn_nr_is_contact_page();
+	if ( is_singular( array( 'country_news', 'country_profile', 'journalist', 'press_release', 'subject_post' ) ) || bnn_nr_is_index_page() || bnn_nr_is_contact_page() ) {
+		return true;
+	}
+	foreach ( array_keys( bnn_nr_pages() ) as $slug ) {
+		if ( is_page( $slug ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/** Post content without the inline layouts the older plugins add through the_content. */
+function bnn_nr_raw_content( $post_id ) {
+	$c = get_post_field( 'post_content', $post_id );
+	$c = do_blocks( $c );
+	$c = wptexturize( $c );
+	$c = wpautop( $c );
+	$c = shortcode_unautop( $c );
+	$c = do_shortcode( $c );
+	return function_exists( 'wp_filter_content_tags' ) ? wp_filter_content_tags( $c ) : $c;
 }
 
 add_filter( 'template_include', function ( $template ) {
@@ -51,6 +99,17 @@ add_filter( 'template_include', function ( $template ) {
 	if ( bnn_nr_is_contact_page() ) {
 		return BNN_NR_DIR . 'templates/contact.php';
 	}
+	if ( is_singular( 'journalist' ) ) {
+		return BNN_NR_DIR . 'templates/journalist.php';
+	}
+	if ( is_singular( array( 'press_release', 'subject_post' ) ) ) {
+		return BNN_NR_DIR . 'templates/section-single.php';
+	}
+	foreach ( bnn_nr_pages() as $slug => $file ) {
+		if ( is_page( $slug ) ) {
+			return BNN_NR_DIR . 'templates/' . $file;
+		}
+	}
 	return $template;
 }, 99 );
 
@@ -60,6 +119,12 @@ add_action( 'wp_enqueue_scripts', function () {
 		wp_enqueue_script( 'bnn-newsroom', BNN_NR_URL . 'assets/newsroom.js', array(), BNN_NR_VER, true );
 	}
 } );
+
+add_action( 'wp_enqueue_scripts', function () {
+	if ( is_front_page() ) {
+		wp_enqueue_style( 'bnn-newsroom-home', BNN_NR_URL . 'assets/home.css', array(), BNN_NR_VER );
+	}
+}, 30 );
 
 add_filter( 'body_class', function ( $classes ) {
 	if ( bnn_nr_is_ours() ) {
@@ -169,11 +234,13 @@ function bnn_nr_article_content( $post_id ) {
 }
 
 /** News card used on the index, country pages and related stories. */
-function bnn_nr_card( $post_id, $size = 'bnn-card' ) {
-	$term    = bnn_nr_country_term( $post_id );
+function bnn_nr_card( $post_id, $size = 'bnn-card', $args = array() ) {
+	$args    = wp_parse_args( $args, array( 'tax' => 'country_select', 'base' => home_url( '/' . bnn_nr_index_slug() . '/' ), 'cta' => __( 'Read the alert', 'bnn-newsroom' ), 'label' => '' ) );
+	$terms   = get_the_terms( $post_id, $args['tax'] );
+	$term    = ( $terms && ! is_wp_error( $terms ) ) ? $terms[0] : null;
 	$title   = get_the_title( $post_id );
 	$link    = get_permalink( $post_id );
-	$alert   = bnn_nr_is_alert( $title );
+	$alert   = bnn_nr_is_alert( $title ) || 'Critical' === get_post_meta( $post_id, '_pr_urgency', true );
 	ob_start();
 	?>
 	<article class="bnn-card">
@@ -188,15 +255,16 @@ function bnn_nr_card( $post_id, $size = 'bnn-card' ) {
 		</a>
 		<div class="bnn-card__body">
 			<div class="bnn-card__meta">
+				<?php if ( $args['label'] ) : ?><span class="bnn-tag bnn-tag--dark"><?php echo esc_html( $args['label'] ); ?></span><?php endif; ?>
 				<?php if ( $term ) : ?>
-					<a class="bnn-tag" href="<?php echo esc_url( add_query_arg( 'country', $term->slug, home_url( '/' . bnn_nr_index_slug() . '/' ) ) ); ?>"><?php echo esc_html( $term->name ); ?></a>
+					<a class="bnn-tag" href="<?php echo esc_url( add_query_arg( 'country', $term->slug, $args['base'] ) ); ?>"><?php echo esc_html( $term->name ); ?></a>
 				<?php endif; ?>
 				<?php if ( $alert ) : ?><span class="bnn-tag bnn-tag--alert"><?php esc_html_e( 'Alert', 'bnn-newsroom' ); ?></span><?php endif; ?>
 				<time datetime="<?php echo esc_attr( get_the_date( 'c', $post_id ) ); ?>"><?php echo esc_html( bnn_nr_datetime( $post_id, false ) ); ?></time>
 			</div>
 			<h3 class="bnn-card__title"><a href="<?php echo esc_url( $link ); ?>"><?php echo esc_html( bnn_nr_clean_title( $title ) ); ?></a></h3>
 			<p class="bnn-card__excerpt"><?php echo esc_html( bnn_nr_excerpt( $post_id, 24 ) ); ?></p>
-			<a class="bnn-card__more" href="<?php echo esc_url( $link ); ?>"><?php esc_html_e( 'Read the alert', 'bnn-newsroom' ); ?> <span aria-hidden="true">→</span></a>
+			<a class="bnn-card__more" href="<?php echo esc_url( $link ); ?>"><?php echo esc_html( $args['cta'] ); ?> <span aria-hidden="true">→</span></a>
 		</div>
 	</article>
 	<?php
@@ -237,7 +305,7 @@ function bnn_nr_case_counts( $country ) {
 	foreach ( $ids as $id ) {
 		$loc = wp_get_post_terms( $id, 'location', array( 'fields' => 'names' ) );
 		$cn  = ( ! is_wp_error( $loc ) && $loc ) ? $loc[0] : get_post_meta( $id, '_bnn_country', true );
-		if ( $cn !== $country ) {
+		if ( '' !== $country && $cn !== $country ) {
 			continue;
 		}
 		$st = wp_get_post_terms( $id, 'incident_type', array( 'fields' => 'names' ) );

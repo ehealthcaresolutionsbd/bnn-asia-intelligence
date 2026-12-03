@@ -1,0 +1,22 @@
+/* BNN Asia homepage: equal, aligned post cards for UAE post grids */
+.elementor-widget-uael-posts .uael-post-grid{display:block!important;height:auto!important}
+.elementor-widget-uael-posts .uael-post-grid__inner{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:28px;height:auto!important;margin:0!important;align-items:stretch}
+.elementor-widget-uael-posts .uael-post-grid__inner::before,.elementor-widget-uael-posts .uael-post-grid__inner::after{display:none!important}
+.elementor-widget-uael-posts .uael-post-wrapper{display:flex!important;position:static!important;top:auto!important;left:auto!important;transform:none!important;width:auto!important;max-width:none!important;padding:0!important;margin:0!important;float:none!important}
+.elementor-element-f83ec55,.elementor-element-28dd1ac{justify-content:flex-end!important;align-items:flex-end!important;margin-left:auto}
+.elementor-widget-uael-posts .uael-post__bg-wrap{display:flex;flex-direction:column;width:100%;height:100%;background:#fff;border:1px solid #e7e3dc;border-radius:4px;overflow:hidden;transition:box-shadow .25s,transform .25s}
+.elementor-widget-uael-posts .uael-post__bg-wrap:hover{box-shadow:0 14px 34px rgba(17,19,23,.10);transform:translateY(-3px)}
+.elementor-widget-uael-posts .uael-post__inner-wrap{display:flex;flex-direction:column;flex:1 1 auto;height:100%}
+.elementor-widget-uael-posts .uael-post__thumbnail{position:relative;aspect-ratio:16/10;padding-bottom:0!important;overflow:hidden;margin:0!important;flex:0 0 auto;background:#111317}
+.elementor-widget-uael-posts .uael-post__thumbnail a{display:block;width:100%;height:100%}
+.elementor-widget-uael-posts .uael-post__thumbnail img{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover;transform:none!important;transition:transform .5s}
+.elementor-widget-uael-posts .uael-post__bg-wrap:hover .uael-post__thumbnail img{transform:scale(1.04)!important}
+.elementor-widget-uael-posts .uael-post__content-wrap{display:flex;flex-direction:column;flex:1 1 auto;padding:22px 22px 24px!important}
+.elementor-widget-uael-posts .uael-post__title{margin:0 0 .7rem!important;line-height:1.3!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:calc(1.3em * 3)}
+.elementor-widget-uael-posts .uael-post__title a{color:#111317!important;text-decoration:none!important}
+.elementor-widget-uael-posts .uael-post__title a:hover{color:#d33227!important}
+.elementor-widget-uael-posts .uael-post__separator{margin:0 0 .8rem!important}
+.elementor-widget-uael-posts .uael-post__excerpt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:1.1rem!important;color:#5f6670}
+.elementor-widget-uael-posts .uael-post__excerpt p{margin:0}
+.elementor-widget-uael-posts .uael-post__read-more{margin-top:auto!important;align-self:flex-start}
+.elementor-widget-uael-posts .uael-post__terms-wrap{margin-bottom:.6rem}

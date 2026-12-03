@@ -117,7 +117,7 @@
         '<select aria-label="Region"><option value="">All regions</option>' + Object.keys(regions).sort().map(function (r) { return '<option>' + esc(r) + '</option>'; }).join('') + '</select></div></div>' +
         '<div class="bnn-i-scroll"><table class="bnn-i-table"><thead><tr>' +
         '<th data-k="rank">Rank</th><th data-k="name">Country</th><th data-k="score">Score</th><th data-k="chg">Change</th><th data-k="cov">Data coverage</th></tr></thead><tbody></tbody></table></div>' +
-        '<p class="bnn-i-note">' + (CFG.openData ? '<a class="bnn-i-dl" href="' + esc((CFG.apiPublic || '') + 'ranking.csv' + (root.dataset.category ? '?category=' + encodeURIComponent(root.dataset.category) : '')) + '">Download this ranking (CSV)</a> · ' : '') + '<a href="/methodology/">How the index is produced</a></p><p class="bnn-i-note">Countries are ranked only when enough verified evidence is available; others are listed as “Not ranked” until their assessment is complete.</p>';
+        '<p class="bnn-i-note">' + (CFG.openData ? '<a class="bnn-i-dl" href="' + esc((CFG.apiPublic || '') + 'ranking.csv' + (root.dataset.category ? '?category=' + encodeURIComponent(root.dataset.category) : '')) + '">Download this ranking (CSV)</a> · ' : '') + '<a href="/methodology/">How the index is produced</a></p>';
       var tbody = root.querySelector('tbody'), q = root.querySelector('input'), sel = root.querySelector('select');
       var sortKey = 'rank', dir = 1;
       function key(r) {
@@ -239,7 +239,7 @@
             '<div class="bnn-i-src">' + i.sources.map(function (s) { return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.organisation) + '</a>'; }).join(' · ') + '</div></li>';
         }).join('') + '</ul>' : '<div class="bnn-i-empty">No published, verified incidents for this period yet.</div>') +
         (d.reports.length ? '<h2 class="bnn-i-h2">Reports</h2><ul class="bnn-i-reports">' + d.reports.map(reportLinks).join('') + '</ul>' : '') +
-        '<p class="bnn-i-note">All figures link to their original source. BNN Asia scores are BNN Asia’s own calculation; official ranks belong to the publishing organisations.</p>';
+        '';
       root.querySelectorAll('[role=tab]').forEach(function (b) {
         b.addEventListener('click', function () {
           root.querySelectorAll('[role=tab]').forEach(function (x) { x.setAttribute('aria-selected', x === b); });
@@ -298,9 +298,9 @@
               var best = i.direction === 'lower_better' ? Math.min.apply(null, nums) : Math.max.apply(null, nums);
               return '<tr><td>' + esc(i.name) + ' <small>' + esc(i.unit) + '</small></td>' + chosen.map(function (s) {
                 var v = vals[s];
-                return '<td' + (v && v.value === best && nums.length > 1 ? ' class="best"' : '') + '>' + (v ? '<a href="' + esc(v.source_url) + '" target="_blank" rel="noopener" title="' + esc(refLabel(v.ref)) + '">' + fmt(v.value) + '</a>' : '<span class="bnn-i-muted">no data</span>') + '</td>';
+                return '<td' + (v && v.value === best && nums.length > 1 ? ' class="best"' : '') + '>' + (v ? '<a href="' + esc(v.source_url) + '" target="_blank" rel="noopener" title="' + esc(refLabel(v.ref)) + '">' + fmt(v.value) + '</a>' : '<span class="bnn-i-muted" aria-label="not available">—</span>') + '</td>';
               }).join('') + '</tr>';
-            }).join('') + '</tbody></table></div><p class="bnn-i-note">Highlighted = best among selected countries. “no data” means no verified figure – it is not zero.</p>';
+            }).join('') + '</tbody></table></div>';
         }).catch(function () { fail(out); });
       }
       draw();
